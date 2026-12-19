@@ -19,5 +19,6 @@ except Exception:
     if [[ -n "$bin_name" ]]; then
         rel_bin="$rel_dir/$bin_name"
         git restore --staged --quiet -- "$rel_bin" 2>/dev/null || true
+        rm -f -- "$repo_root/$rel_bin"
     fi
 done < <(find "$repo_root" -maxdepth 3 -name "kvx.json" -print0)
