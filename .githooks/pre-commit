@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+
+while IFS= read -r -d '' kvx_file; do
+    rel_dir="$(dirname "${kvx_file#"$repo_root"/}")"
+    bin_name="$(python3 -c '
+import json, sys
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as f:
+        name = str(json.load(f).get("name", "")).strip()
+    if name:
+        print(name)
+except Exception:
+    pass
+' "$kvx_file")"
+
+    if [[ -n "$bin_name" ]]; then
+        rel_bin="$rel_dir/$bin_name"
+        git restore --staged --quiet -- "$rel_bin" 2>/dev/null || true
+    fi
+done < <(find "$repo_root" -maxdepth 3 -name "kvx.json" -print0)
