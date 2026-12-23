@@ -1,0 +1,10 @@
+{
+    "name": "rmdir",
+    "type": "command",
+    "sub_type": "user_bin",
+    "arch": "x86_64",
+    "version": "1.0.0",
+    "author": "Anıl Enes Erden",
+    "compiler_flags": "-m64 -ffreestanding -fPIE -fno-stack-protector -mno-red-zone -Wall -Wextra",
+    "linker_flags": "-nostdlib -pie -Wl,-e,main"
+}
