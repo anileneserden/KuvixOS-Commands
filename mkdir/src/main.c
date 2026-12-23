@@ -32,38 +32,6 @@ static void mk_copy_str(char* dst, const char* src, size_t cap) {
     dst[i] = '\0';
 }
 
-static void mk_print_int(CmdAPI* api, int v) {
-    char buf[16];
-    int i = 0;
-    if (v < 0) {
-        api->print("-");
-        v = -v;
-    }
-    if (v == 0) {
-        buf[i++] = '0';
-    } else {
-        while (v > 0 && i < 15) {
-            buf[i++] = (char)('0' + (v % 10));
-            v /= 10;
-        }
-    }
-    while (i > 0) {
-        char ch[2] = { buf[--i], '\0' };
-        api->print(ch);
-    }
-}
-
-static void mk_log_mkdir(CmdAPI* api, const char* target, int has_fn, int rc) {
-    if (!api || !api->print) return;
-    api->print("[MKDIR-DBG] target='");
-    api->print(target ? target : "(null)");
-    api->print("' has_mkdir=");
-    mk_print_int(api, has_fn);
-    api->print(" rc=");
-    mk_print_int(api, rc);
-    api->print("\n");
-}
-
 static void mk_resolve_target(CmdAPI* api, const char* raw_path, char* out, size_t cap) {
     if (!out || cap == 0) return;
     out[0] = '\0';
@@ -95,16 +63,6 @@ static void mk_resolve_target(CmdAPI* api, const char* raw_path, char* out, size
     }
 }
 
-static int mk_call_api_mkdir(CmdAPI* api, const char* path) {
-    int has_fn = (api && api->mkdir) ? 1 : 0;
-    int rc = -1;
-    if (has_fn) {
-        rc = api->mkdir(path);
-    }
-    mk_log_mkdir(api, path, has_fn, rc);
-    return rc;
-}
-
 static int mk_create_one(CmdAPI* api, const char* path, int parents) {
     char resolved[MKDIR_PATH_MAX];
     mk_resolve_target(api, path, resolved, sizeof(resolved));
@@ -127,7 +85,7 @@ static int mk_create_one(CmdAPI* api, const char* path, int parents) {
                     continue;
                 }
 
-                int rc = mk_call_api_mkdir(api, cur);
+                int rc = api->mkdir ? api->mkdir(cur) : -1;
                 if (rc < 0) {
                     api->print("mkdir: dizin olusturulamadi: ");
                     api->print(cur);
@@ -147,7 +105,7 @@ static int mk_create_one(CmdAPI* api, const char* path, int parents) {
         return -1;
     }
 
-    int rc = mk_call_api_mkdir(api, resolved);
+    int rc = api->mkdir ? api->mkdir(resolved) : -1;
     if (rc < 0) {
         api->print("mkdir: dizin olusturulamadi: ");
         api->print(resolved);
